@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeftRight, Box, Check, Eye, Heart, Plus, Star } from 'lucide-react';
+import { ArrowLeftRight, Check, Eye, Heart, Plus, Star } from 'lucide-react';
 import { ColorOption, Product, ProductSize } from '../types/store';
 import { SafeImage } from './SafeImage';
 
@@ -61,25 +61,23 @@ export function ProductCard({
       className="group flex flex-col bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden transition-[box-shadow,border-color,background-color] duration-200 hover:shadow-xl dark:hover:border-zinc-700"
     >
       {/* Product Image Area with dynamic color + model reveal */}
-      <div className="relative aspect-[4/3] bg-[#F4F4F5] dark:bg-zinc-800 overflow-hidden border-b border-zinc-100 dark:border-zinc-800">
+      <div className="relative aspect-[4/3] bg-white overflow-hidden border-b border-zinc-100 dark:border-zinc-800">
         <button
           type="button"
           onClick={() => onOpenDetail(product, selectedColor)}
           aria-label={`افتح صفحة ${product.name}`}
           className="w-full h-full block cursor-pointer relative focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#C8102E]"
         >
-          {/* Active colorway primary photo */}
+          {/* Active colorway isolated pure white-bg photo */}
           <SafeImage
             src={studioImg}
             alt={`${product.name} — ${selectedColor.label}`}
             fallbackTitle={product.name}
-            className={`w-full h-full object-cover ${
+            className={`w-full h-full ${
               hasDistinctStudio
-                ? product.imageObjectPosition || 'object-center'
-                : 'object-top'
-            } transition-opacity duration-300 ${
-              hasDistinctStudio ? 'group-hover:opacity-0' : 'group-hover:scale-[1.03] transition-transform duration-500'
-            }`}
+                ? 'object-contain p-3 group-hover:opacity-0'
+                : 'object-cover object-top group-hover:scale-[1.03]'
+            } transition-all duration-400`}
           />
           {/* Model wearing the selected color on hover */}
           {hasDistinctStudio && (
@@ -132,7 +130,7 @@ export function ProductCard({
           </motion.button>
         </div>
 
-        {/* Bottom-Left Quick Open (Model & 3D) */}
+        {/* Bottom-Left Quick Open */}
         <button
           type="button"
           onClick={() => onOpenDetail(product, selectedColor)}
@@ -140,9 +138,6 @@ export function ProductCard({
         >
           <Eye className="w-3.5 h-3.5 text-[#C8102E]" />
           <span>شوف على الموديل</span>
-          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-600">|</span>
-          <Box className="w-3.5 h-3.5 text-[#C8102E]" />
-          <span>3D</span>
         </button>
       </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Box, Check, Ruler, ScanLine, Sparkles, UserCheck } from 'lucide-react';
+import { Camera, Check, Ruler, ScanLine, Sparkles, UserCheck } from 'lucide-react';
 import { ColorOption, Product, ProductSize } from '../types/store';
 import { SafeImage } from './SafeImage';
 
@@ -37,7 +37,7 @@ interface VirtualTryOnPanelProps {
   selectedColor: ColorOption;
   selectedSize: ProductSize;
   onSelectSize: (size: ProductSize) => void;
-  onOpen3DWithFit: () => void;
+  onOpenStandalonePiece: () => void;
   heightBandId: string;
   weightBandId: string;
   onChangeHeightBand: (id: string) => void;
@@ -66,7 +66,7 @@ export function VirtualTryOnPanel({
   selectedColor,
   selectedSize,
   onSelectSize,
-  onOpen3DWithFit,
+  onOpenStandalonePiece,
   heightBandId,
   weightBandId,
   onChangeHeightBand,
@@ -339,11 +339,11 @@ export function VirtualTryOnPanel({
 
           <button
             type="button"
-            onClick={onOpen3DWithFit}
+            onClick={onOpenStandalonePiece}
             className="px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 hover:border-[#C8102E] text-xs font-semibold text-[#111111] dark:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Box className="w-3.5 h-3.5 text-[#C8102E]" />
-            <span>معاينة المجسم 3D بمقاساتك</span>
+            <Camera className="w-3.5 h-3.5 text-[#C8102E]" />
+            <span>عرض القطعة لوحدها</span>
           </button>
         </div>
       </div>

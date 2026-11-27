@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowRight,
-  Box,
   Camera,
   Check,
   Copy,
@@ -24,13 +23,8 @@ import {
 } from 'lucide-react';
 import { SIZE_GUIDE_ROWS } from '../data/products';
 import { ColorOption, Product, ProductReview, ProductSize } from '../types/store';
-import { GarmentViewer3D } from './GarmentViewer3D';
 import { SafeImage } from './SafeImage';
-import {
-  TRY_ON_HEIGHT_BANDS,
-  TRY_ON_WEIGHT_BANDS,
-  VirtualTryOnPanel,
-} from './VirtualTryOnPanel';
+import { VirtualTryOnPanel } from './VirtualTryOnPanel';
 
 interface ProductModalProps {
   product: Product | null;
@@ -92,7 +86,7 @@ export function ProductModal({
   const [selectedSize, setSelectedSize] = useState<ProductSize>('M');
   const [selectedColor, setSelectedColor] = useState<ColorOption | null>(null);
   const [quantity, setQuantity] = useState(1);
-  const [activeMediaTab, setActiveMediaTab] = useState<'model' | 'studio' | '3d' | 'tryon'>('model');
+  const [activeMediaTab, setActiveMediaTab] = useState<'model' | 'studio' | 'tryon'>('model');
   const [tryOnHeightBand, setTryOnHeightBand] = useState('h3');
   const [tryOnWeightBand, setTryOnWeightBand] = useState('w3');
   const [showGuide, setShowGuide] = useState(false);
@@ -177,19 +171,6 @@ export function ProductModal({
     );
     return [...sameCategory, ...others].slice(0, 3);
   }, [allProducts, product]);
-
-  // Compute 3D body proportion from selected Virtual Try-On height/weight & size
-  const tryOnBodyProportion = useMemo(() => {
-    const h = TRY_ON_HEIGHT_BANDS.find((item) => item.id === tryOnHeightBand) || TRY_ON_HEIGHT_BANDS[2];
-    const w = TRY_ON_WEIGHT_BANDS.find((item) => item.id === tryOnWeightBand) || TRY_ON_WEIGHT_BANDS[2];
-    const bmi = w.kg / Math.pow(h.cm / 100, 2);
-    const sizeOffset = selectedSize === 'S' ? -0.03 : selectedSize === 'L' ? 0.035 : selectedSize === 'XL' ? 0.07 : 0;
-    return {
-      scaleX: Math.min(1.16, Math.max(0.9, 1 + (bmi - 23.6) * 0.014 + sizeOffset)),
-      scaleY: Math.min(1.08, Math.max(0.92, 1 + (h.cm - 176) * 0.004)),
-      fitLabel: `${h.cm} سم · ${w.kg} كجم`,
-    };
-  }, [tryOnHeightBand, tryOnWeightBand, selectedSize]);
 
   if (!product || !selectedColor) return null;
 
@@ -407,8 +388,8 @@ export function ProductModal({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* Gallery & Interactive 3D Column */}
             <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-4">
-              {/* View Mode Tabs: On Model / Studio / 3D / Virtual Try-On */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-zinc-100 dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800">
+              {/* View Mode Tabs: On Model / Standalone White-Bg Piece / Virtual Try-On */}
+              <div className="grid grid-cols-3 gap-1.5 p-1 bg-zinc-100 dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setActiveMediaTab('model')}
@@ -431,30 +412,18 @@ export function ProductModal({
                   }`}
                 >
                   <Camera className="w-3.5 h-3.5 text-[#C8102E]" />
-                  <span>صورة القطعة</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveMediaTab('3d')}
-                  className={`py-2 px-2.5 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                    activeMediaTab === '3d'
-                      ? 'bg-[#C8102E] text-white shadow-xs'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-[#111111] dark:hover:text-white'
-                  }`}
-                >
-                  <Box className="w-3.5 h-3.5" />
-                  <span>عرض 3D</span>
+                  <span>القطعة لوحدها</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveMediaTab('tryon')}
                   className={`py-2 px-2.5 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     activeMediaTab === 'tryon'
-                      ? 'bg-[#111111] dark:bg-white text-white dark:text-[#111111] shadow-xs'
+                      ? 'bg-[#C8102E] text-white shadow-xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-[#111111] dark:hover:text-white'
                   }`}
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#C8102E]" />
+                  <Sparkles className="w-3.5 h-3.5" />
                   <span>تخيل القطعة عليك</span>
                 </button>
               </div>
@@ -466,27 +435,19 @@ export function ProductModal({
                   selectedColor={selectedColor}
                   selectedSize={selectedSize}
                   onSelectSize={setSelectedSize}
-                  onOpen3DWithFit={() => setActiveMediaTab('3d')}
+                  onOpenStandalonePiece={() => setActiveMediaTab('studio')}
                   heightBandId={tryOnHeightBand}
                   weightBandId={tryOnWeightBand}
                   onChangeHeightBand={setTryOnHeightBand}
                   onChangeWeightBand={setTryOnWeightBand}
                 />
-              ) : activeMediaTab === '3d' ? (
-                <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800">
-                  <GarmentViewer3D
-                    category={product.category}
-                    sku={product.sku}
-                    productName={product.name}
-                    primaryHex={selectedColor.hex}
-                    accentHex={selectedColor.accentHex || '#FFFFFF'}
-                    isDark={isDark}
-                    bodyProportion={tryOnBodyProportion}
-                  />
-                </div>
               ) : (
                 <div
-                  className="relative aspect-[4/3] bg-[#F4F4F5] dark:bg-zinc-900 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 touch-none select-none cursor-zoom-in"
+                  className={`relative aspect-[4/3] rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 touch-none select-none cursor-zoom-in ${
+                    activeMediaTab === 'studio'
+                      ? 'bg-white'
+                      : 'bg-[#F4F4F5] dark:bg-zinc-900'
+                  }`}
                   onDoubleClick={() => {
                     setPhotoInteracted(true);
                     if (imgZoom > 1.1) {
@@ -549,38 +510,71 @@ export function ProductModal({
                     panStartRef.current = null;
                   }}
                 >
-                  <motion.div
-                    animate={{ scale: imgZoom, x: imgOffset.x, y: imgOffset.y }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-                    className="w-full h-full"
-                  >
-                    <SafeImage
-                      src={activeMediaTab === 'model' ? currentModelSrc : currentStudioSrc}
-                      alt={
-                        activeMediaTab === 'model'
-                          ? `موديل يرتدي ${product.name} بلون ${selectedColor.label}`
-                          : `${product.name} — ${selectedColor.label}`
-                      }
-                      fallbackTitle={product.name}
-                      className={`w-full h-full object-cover pointer-events-none ${
-                        activeMediaTab === 'model'
-                          ? 'object-top'
-                          : currentStudioSrc === currentModelSrc
-                            ? 'object-top'
-                            : product.imageObjectPosition || 'object-center'
-                      }`}
-                    />
-                  </motion.div>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`${activeMediaTab}-${selectedColor.id}`}
+                      initial={{ opacity: 0.35 }}
+                      animate={{ opacity: 1, scale: imgZoom, x: imgOffset.x, y: imgOffset.y }}
+                      exit={{ opacity: 0.35 }}
+                      transition={{
+                        opacity: { duration: 0.22 },
+                        scale: { type: 'spring', stiffness: 260, damping: 28 },
+                        x: { type: 'spring', stiffness: 260, damping: 28 },
+                        y: { type: 'spring', stiffness: 260, damping: 28 },
+                      }}
+                      className="w-full h-full"
+                    >
+                      <SafeImage
+                        src={activeMediaTab === 'model' ? currentModelSrc : currentStudioSrc}
+                        alt={
+                          activeMediaTab === 'model'
+                            ? `موديل يرتدي ${product.name} بلون ${selectedColor.label}`
+                            : `${product.name} بخلفية بيضاء — ${selectedColor.label}`
+                        }
+                        fallbackTitle={product.name}
+                        className={`w-full h-full pointer-events-none ${
+                          activeMediaTab === 'model'
+                            ? 'object-cover object-top'
+                            : 'object-contain p-4'
+                        }`}
+                      />
+                    </motion.div>
+                  </AnimatePresence>
 
                   <div className="absolute top-3 right-3 px-3 py-1.5 rounded bg-black/75 text-white text-xs font-medium pointer-events-none">
                     {activeMediaTab === 'model'
                       ? `على الموديل · ${selectedColor.label}`
-                      : `صورة الاستوديو · ${selectedColor.label}`}
+                      : `القطعة لوحدها · ${selectedColor.label}`}
                   </div>
 
                   {!photoInteracted && (
                     <div className="absolute top-12 right-3 px-2.5 py-1 rounded bg-white/95 dark:bg-zinc-950/95 border border-zinc-200 dark:border-zinc-700 text-[11px] font-medium text-[#111111] dark:text-zinc-100 pointer-events-none">
                       قرّب بأصبعين أو اضغط مرتين للتكبير
+                    </div>
+                  )}
+
+                  {/* Quick On-Frame Circular Color Switcher */}
+                  {product.colors.length > 1 && (
+                    <div className="absolute bottom-3 right-3 flex items-center gap-2 bg-white/95 dark:bg-zinc-950/95 border border-zinc-200 dark:border-zinc-700 rounded-full px-2.5 py-1.5 shadow-md">
+                      {product.colors.map((color) => {
+                        const isSelected = selectedColor.id === color.id;
+                        return (
+                          <button
+                            key={color.id}
+                            type="button"
+                            onClick={() => setSelectedColor(color)}
+                            title={color.label}
+                            aria-label={`عرض بلون ${color.label}`}
+                            aria-pressed={isSelected}
+                            className={`w-6 h-6 rounded-full border transition-transform cursor-pointer ${
+                              isSelected
+                                ? 'ring-2 ring-[#C8102E] ring-offset-1 dark:ring-offset-zinc-950 border-zinc-400 scale-110'
+                                : 'border-zinc-300 dark:border-zinc-600 hover:scale-105'
+                            }`}
+                            style={{ backgroundColor: color.hex }}
+                          />
+                        );
+                      })}
                     </div>
                   )}
 
@@ -630,7 +624,7 @@ export function ProductModal({
               )}
 
               {/* Quick Preview Cards Below Main Frame */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-3 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setActiveMediaTab('model')}
@@ -640,7 +634,7 @@ export function ProductModal({
                       : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-400'
                   }`}
                 >
-                  <div className="w-10 h-9 rounded overflow-hidden bg-zinc-100 dark:bg-zinc-800 shrink-0">
+                  <div className="w-11 h-9 rounded overflow-hidden bg-zinc-100 dark:bg-zinc-800 shrink-0">
                     <SafeImage
                       src={currentModelSrc}
                       alt="على الموديل"
@@ -661,29 +655,16 @@ export function ProductModal({
                       : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-400'
                   }`}
                 >
-                  <div className="w-10 h-9 rounded overflow-hidden bg-zinc-100 dark:bg-zinc-800 shrink-0">
+                  <div className="w-11 h-9 rounded overflow-hidden bg-white border border-zinc-200 shrink-0">
                     <SafeImage
                       src={currentStudioSrc}
-                      alt="صورة القطعة"
-                      className="w-full h-full object-cover"
+                      alt="القطعة لوحدها"
+                      className="w-full h-full object-contain p-0.5"
                     />
                   </div>
                   <span className="text-xs font-semibold text-[#111111] dark:text-white truncate">
-                    استوديو
+                    بخلفية بيضاء
                   </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveMediaTab('3d')}
-                  className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border transition-colors cursor-pointer ${
-                    activeMediaTab === '3d'
-                      ? 'border-[#C8102E] bg-[#FEF2F2] dark:bg-crimson/10 text-[#C8102E]'
-                      : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[#111111] dark:text-white hover:border-zinc-400'
-                  }`}
-                >
-                  <Box className="w-4 h-4 text-[#C8102E] shrink-0" />
-                  <span className="text-xs font-semibold">مجسم 3D</span>
                 </button>
 
                 <button
@@ -760,34 +741,65 @@ export function ProductModal({
                 </p>
               </div>
 
-              {/* Color Selection (Updates Model Photo, Studio Photo, AND 3D Model!) */}
-              <div className="space-y-2">
-                <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                  اللون المختار:{' '}
-                  <span className="text-[#111111] dark:text-white font-semibold">
-                    {selectedColor.label}
+              {/* Interactive Circular Color Swatches (Instant Model & Standalone Piece Switch) */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                  <div>
+                    اللون المختار:{' '}
+                    <span className="text-[#111111] dark:text-white font-bold">
+                      {selectedColor.label}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-zinc-400">
+                    اضغط على أي دائرة لتغيير صورة الموديل فوراً
                   </span>
-                  <span className="text-zinc-400 mr-2">(بيتغير على الموديل والـ 3D فوراً)</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {product.colors.map((color) => (
-                    <button
-                      key={color.id}
-                      type="button"
-                      onClick={() => setSelectedColor(color)}
-                      className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md border cursor-pointer transition-colors ${
-                        selectedColor.id === color.id
-                          ? 'border-[#C8102E] bg-[#FEF2F2] dark:bg-crimson/15 text-[#111111] dark:text-white'
-                          : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400'
-                      }`}
-                    >
-                      <span
-                        className="w-4 h-4 rounded-full border border-zinc-300 shrink-0"
-                        style={{ backgroundColor: color.hex }}
-                      />
-                      <span>{color.label}</span>
-                    </button>
-                  ))}
+
+                <div className="flex flex-wrap items-center gap-3.5" role="radiogroup" aria-label="اختر لون القطعة">
+                  {product.colors.map((color) => {
+                    const isSelected = selectedColor.id === color.id;
+                    const isLightSwatch =
+                      color.hex.toUpperCase() === '#FFFFFF' ||
+                      color.hex.toUpperCase() === '#F4F4F5' ||
+                      color.hex.toUpperCase() === '#F5F5F4';
+                    return (
+                      <button
+                        key={color.id}
+                        type="button"
+                        onClick={() => setSelectedColor(color)}
+                        role="radio"
+                        aria-checked={isSelected}
+                        aria-label={color.label}
+                        className="group flex flex-col items-center gap-1.5 cursor-pointer focus:outline-none"
+                      >
+                        <span
+                          className={`w-11 h-11 rounded-full border-2 flex items-center justify-center transition-all duration-200 shadow-xs ${
+                            isSelected
+                              ? 'ring-2 ring-[#C8102E] ring-offset-2 dark:ring-offset-zinc-950 border-white scale-110'
+                              : 'border-zinc-300 dark:border-zinc-600 group-hover:scale-105'
+                          }`}
+                          style={{ backgroundColor: color.hex }}
+                        >
+                          {isSelected && (
+                            <Check
+                              className={`w-4 h-4 stroke-[2.75] ${
+                                isLightSwatch ? 'text-[#C8102E]' : 'text-white'
+                              }`}
+                            />
+                          )}
+                        </span>
+                        <span
+                          className={`text-[11px] font-medium transition-colors ${
+                            isSelected
+                              ? 'text-[#C8102E] font-semibold'
+                              : 'text-zinc-500 dark:text-zinc-400'
+                          }`}
+                        >
+                          {color.label}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
