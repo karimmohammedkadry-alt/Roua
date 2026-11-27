@@ -1,0 +1,6 @@
+{
+  "name": "رؤية | براند ملابس مصري",
+  "description": "براند رؤية المصري للأزياء المعاصرة باللونين الأحمر القرمزي والأبيض — خامات قطن مصري 100% ونظام تسوق متكامل بالجنيه المصري.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
